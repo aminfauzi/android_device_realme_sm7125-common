@@ -44,3 +44,4 @@ allow init hal_fingerprint_default:process ptrace;
 
 # Goodix fingerprint HAL reads the root directory
 allow hal_fingerprint_default rootfs:dir r_dir_perms;
+allow hal_fingerprint_default system_data_root_file:dir r_dir_perms;
