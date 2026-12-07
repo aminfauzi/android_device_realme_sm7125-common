@@ -517,7 +517,7 @@ WITH_SU := true
 
 ## Viper4Android
 PRODUCT_PACKAGES += \
-    ViPER4AndroidFX
+    ViPER4Android
 
 # ==========================================
 # Performance Optimization
