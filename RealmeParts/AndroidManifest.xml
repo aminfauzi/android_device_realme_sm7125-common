@@ -85,9 +85,6 @@
                  android:permission="RealmeDozeService">
         </service>
 
-        <service android:name=".battery.ChargeLimitService"
-                 android:exported="false" />
-
         <!-- Re-applies game touch mode after each screen-on; see TouchModeService. -->
         <service android:name=".touch.TouchModeService"
                  android:exported="false" />

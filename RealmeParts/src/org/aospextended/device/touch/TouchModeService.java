@@ -32,7 +32,7 @@ import android.os.UserHandle;
  * service listens for ACTION_SCREEN_ON (runtime-only broadcast) and re-writes
  * the node once the panel has finished its resume sequence.
  *
- * Started/stopped as the system user, matching ChargeLimitService, so the
+ * Started/stopped as the system user, matching DozeService, so the
  * background-start restriction doesn't apply to this privileged app.
  */
 public class TouchModeService extends Service {

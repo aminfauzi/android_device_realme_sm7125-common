@@ -37,8 +37,6 @@ import org.aospextended.device.display.DisplaySettingsActivity;
 import org.aospextended.device.vibration.VibratorStrengthPreference;
 import org.aospextended.device.gpu.GpuBoostSettings;
 import org.aospextended.device.performance.KProfilesSettings;
-import org.aospextended.device.battery.ChargeLimitSettings;
-import org.aospextended.device.battery.ChargeLimitService;
 import org.aospextended.device.touch.TouchModeSettings;
 
 import java.text.DateFormat;
@@ -68,8 +66,6 @@ public class RealmeParts extends PreferenceFragmentCompat implements
     private VibratorStrengthPreference mVibratorStrength;
     private ListPreference mGpuBoost;
     private ListPreference mKProfiles;
-    private SwitchPreference mChargeLimitEnable;
-    private ListPreference mChargeLimitLevel;
     private SwitchPreference mGameMode;
     private SwitchPreference mGloveMode;
 
@@ -146,25 +142,6 @@ public class RealmeParts extends PreferenceFragmentCompat implements
             getPreferenceScreen().removePreference(touchscreen);
         }
 
-        PreferenceCategory battery = (PreferenceCategory) getPreferenceScreen()
-                 .findPreference("battery_category");
-        mChargeLimitEnable = (SwitchPreference) findPreference(ChargeLimitSettings.KEY_ENABLE);
-        mChargeLimitLevel = (ListPreference) findPreference(ChargeLimitSettings.KEY_LEVEL);
-        if (ChargeLimitSettings.isSupported()) {
-            mChargeLimitEnable.setOnPreferenceChangeListener(this);
-            mChargeLimitLevel.setValue(
-                    String.valueOf(ChargeLimitSettings.getLevel(getContext())));
-            // '%' in the entries ("80%") crashed the old manual-format summary;
-            // SimpleSummaryProvider renders the entry verbatim and auto-updates.
-            mChargeLimitLevel.setSummaryProvider(
-                    ListPreference.SimpleSummaryProvider.getInstance());
-            mChargeLimitLevel.setOnPreferenceChangeListener(this);
-        } else if (battery != null) {
-            getPreferenceScreen().removePreference(battery);
-        }
-
-
-
         mDisplayPref = findPreference("display_settings");
         mDisplayPref.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
              @Override
@@ -219,19 +196,10 @@ public class RealmeParts extends PreferenceFragmentCompat implements
             return true;
         } else if (GpuBoostSettings.KEY.equals(key)) {
             GpuBoostSettings.setValue((String) newValue);
-        } else if (ChargeLimitSettings.KEY_ENABLE.equals(key)) {
-            ChargeLimitSettings.onEnableChanged(getContext(), (Boolean) newValue);
         } else if (TouchModeSettings.KEY_GAME_MODE.equals(key)) {
             TouchModeSettings.setGameModeEnabled(getContext(), (Boolean) newValue);
         } else if (TouchModeSettings.KEY_GLOVE_MODE.equals(key)) {
             TouchModeSettings.setGloveModeEnabled(getContext(), (Boolean) newValue);
-        } else if (ChargeLimitSettings.KEY_LEVEL.equals(key)) {
-            final String value = (String) newValue;
-            // Persist now (the framework persists only after we return) so the
-            // monitor re-evaluates against the new cap immediately.
-            Utils.getSharedPreferences(getContext()).edit()
-                    .putString(ChargeLimitSettings.KEY_LEVEL, value).apply();
-            ChargeLimitService.start(getContext());
         }
         return true;
     }
