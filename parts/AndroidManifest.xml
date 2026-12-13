@@ -89,6 +89,24 @@
                 android:value="false" />
         </service>
 
+        <!-- ViPER4Android entry in Settings -->
+        <activity
+            android:name=".ViperLauncherActivity"
+            android:label="@string/viper_title"
+            android:theme="@android:style/Theme.NoDisplay"
+            android:excludeFromRecents="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+            <meta-data
+                android:name="com.android.settings.category"
+                android:value="com.android.settings.category.ia.sound" />
+            <meta-data
+                android:name="com.android.settings.summary"
+                android:resource="@string/viper_summary" />
+        </activity>
+
         <!-- GameBar Overlay -->
         <activity
             android:name=".gamebar.GameBarSettingsActivity"

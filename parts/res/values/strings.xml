@@ -50,4 +50,9 @@
         <string name="charging_tile_desc_not_charging">Battery not charging or discharging</string>
         <string name="charging_tile_desc_error">Unable to read charging information</string>
 
+
+    <!-- ViPER4Android entry -->
+    <string name="viper_title">ViPER4Android</string>
+    <string name="viper_summary">Audio effects and sound enhancement</string>
+    <string name="viper_not_installed">ViPER4Android is not installed</string>
 </resources>
