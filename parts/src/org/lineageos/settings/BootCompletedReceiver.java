@@ -22,6 +22,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.util.Log;
 
+import org.lineageos.settings.chargelimit.ChargeLimitSettings;
+
 public class BootCompletedReceiver extends BroadcastReceiver {
     private static final String TAG = "Parts";
 
@@ -32,8 +34,10 @@ public class BootCompletedReceiver extends BroadcastReceiver {
 
         if (Intent.ACTION_LOCKED_BOOT_COMPLETED.equals(action)) {
             // Logic for before user unlocks (Direct Boot)
+            ChargeLimitSettings.restore(context);
         } else if (Intent.ACTION_BOOT_COMPLETED.equals(action)) {
             // Logic for after user unlocks
+            ChargeLimitSettings.restore(context);
         }
     }
 }

@@ -28,6 +28,14 @@
     <!-- GameBar Overlay -->
     <string name="game_bar_title">GameBar</string>
     <string name="game_bar_summary">Enable the system overlay (FPS, Temp, etc.)</string>
+
+    <!-- Charge limit -->
+    <string name="charge_limit_title">Charge limit</string>
+    <string name="charge_limit_enable_title">Charge limit</string>
+    <string name="charge_limit_enable_summary">Stop charging at a set level to reduce battery wear from sitting at 100%</string>
+    <string name="charge_limit_level_title">Charge limit level</string>
+    <string name="charge_limit_level_summary">Charging pauses at this level and resumes if it drops below it</string>
+    <string name="charge_limit_not_supported">Not supported on this device</string>
     <string name="overlay_permission_required">Overlay permission is required</string>
     <string name="overlay_permission_granted">Overlay permission granted</string>
     <string name="overlay_permission_denied">Overlay permission denied</string>
