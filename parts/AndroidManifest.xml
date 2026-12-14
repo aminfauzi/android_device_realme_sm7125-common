@@ -170,6 +170,58 @@
             android:name=".chargelimit.ChargeLimitService"
             android:exported="false" />
 
+        <!-- Touch modes (game + glove), injected into Settings > Display -->
+        <activity
+            android:name=".touchmode.TouchModeActivity"
+            android:label="@string/touch_mode_title"
+            android:theme="@style/Theme.SubSettingsBase"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+            <meta-data
+                android:name="com.android.settings.category"
+                android:value="com.android.settings.category.ia.display" />
+            <meta-data
+                android:name="com.android.settings.summary"
+                android:resource="@string/touch_mode_summary" />
+        </activity>
+
+        <!-- Re-applies game touch mode after each screen-on -->
+        <service
+            android:name=".touchmode.TouchModeService"
+            android:exported="false" />
+
+        <!-- Game touch mode Quick Settings tile -->
+        <service
+            android:name=".touchmode.GameModeTileService"
+            android:label="@string/game_touch_mode_title"
+            android:icon="@drawable/ic_game_mode"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
+        <!-- Glove mode Quick Settings tile -->
+        <service
+            android:name=".touchmode.GloveModeTileService"
+            android:label="@string/glove_mode_title"
+            android:icon="@drawable/ic_glove_mode"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
         <!-- GameBar BootReceiver -->
         <receiver
             android:name=".gamebar.GameBarBootReceiver"

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <SwitchPreferenceCompat
+        android:key="game_touch_mode"
+        android:title="@string/game_touch_mode_title"
+        android:summary="@string/game_touch_mode_summary"
+        android:defaultValue="false" />
+
+    <SwitchPreferenceCompat
+        android:key="glove_mode"
+        android:title="@string/glove_mode_title"
+        android:summary="@string/glove_mode_summary"
+        android:defaultValue="false" />
+
+</PreferenceScreen>
