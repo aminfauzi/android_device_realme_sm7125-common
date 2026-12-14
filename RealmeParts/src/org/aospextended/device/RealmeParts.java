@@ -26,7 +26,6 @@ import androidx.preference.ListPreference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceScreen;
-import androidx.preference.SwitchPreference;
 import androidx.preference.TwoStatePreference;
 
 import org.aospextended.device.gestures.TouchGestures;
@@ -37,7 +36,6 @@ import org.aospextended.device.display.DisplaySettingsActivity;
 import org.aospextended.device.vibration.VibratorStrengthPreference;
 import org.aospextended.device.gpu.GpuBoostSettings;
 import org.aospextended.device.performance.KProfilesSettings;
-import org.aospextended.device.touch.TouchModeSettings;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -66,8 +64,6 @@ public class RealmeParts extends PreferenceFragmentCompat implements
     private VibratorStrengthPreference mVibratorStrength;
     private ListPreference mGpuBoost;
     private ListPreference mKProfiles;
-    private SwitchPreference mGameMode;
-    private SwitchPreference mGloveMode;
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
@@ -124,24 +120,6 @@ public class RealmeParts extends PreferenceFragmentCompat implements
             getPreferenceScreen().removePreference(performance);
         }
 
-        PreferenceCategory touchscreen = (PreferenceCategory) getPreferenceScreen()
-                 .findPreference("touchscreen_category");
-        mGameMode = (SwitchPreference) findPreference(TouchModeSettings.KEY_GAME_MODE);
-        mGloveMode = (SwitchPreference) findPreference(TouchModeSettings.KEY_GLOVE_MODE);
-        if (TouchModeSettings.isGameModeSupported()) {
-            mGameMode.setOnPreferenceChangeListener(this);
-        } else if (touchscreen != null) {
-            touchscreen.removePreference(mGameMode);
-        }
-        if (TouchModeSettings.isGloveModeSupported()) {
-            mGloveMode.setOnPreferenceChangeListener(this);
-        } else if (touchscreen != null) {
-            touchscreen.removePreference(mGloveMode);
-        }
-        if (touchscreen != null && touchscreen.getPreferenceCount() == 0) {
-            getPreferenceScreen().removePreference(touchscreen);
-        }
-
         mDisplayPref = findPreference("display_settings");
         mDisplayPref.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
              @Override
@@ -169,12 +147,6 @@ public class RealmeParts extends PreferenceFragmentCompat implements
         }
         // The Quick Settings tiles flip the same preferences behind our back;
         // re-read them so the switches match when the user comes back here.
-        if (mGameMode != null && TouchModeSettings.isGameModeSupported()) {
-            mGameMode.setChecked(TouchModeSettings.isGameModeEnabled(getContext()));
-        }
-        if (mGloveMode != null && TouchModeSettings.isGloveModeSupported()) {
-            mGloveMode.setChecked(TouchModeSettings.isGloveModeEnabled(getContext()));
-        }
     }
 
     @Override
@@ -196,10 +168,6 @@ public class RealmeParts extends PreferenceFragmentCompat implements
             return true;
         } else if (GpuBoostSettings.KEY.equals(key)) {
             GpuBoostSettings.setValue((String) newValue);
-        } else if (TouchModeSettings.KEY_GAME_MODE.equals(key)) {
-            TouchModeSettings.setGameModeEnabled(getContext(), (Boolean) newValue);
-        } else if (TouchModeSettings.KEY_GLOVE_MODE.equals(key)) {
-            TouchModeSettings.setGloveModeEnabled(getContext(), (Boolean) newValue);
         }
         return true;
     }

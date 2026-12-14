@@ -36,7 +36,6 @@ import org.aospextended.device.camerahelper.CameraService;
 import org.aospextended.device.utils.FileUtils;
 import org.aospextended.device.gpu.GpuBoostSettings;
 import org.aospextended.device.performance.KProfilesSettings;
-import org.aospextended.device.touch.TouchModeSettings;
 
 public class BootReceiver extends BroadcastReceiver {
 
@@ -56,7 +55,6 @@ public class BootReceiver extends BroadcastReceiver {
                 TouchGestures.PREF_DT2W_ENABLE, true));
             GpuBoostSettings.restore(context);
             KProfilesSettings.restore(context);
-            TouchModeSettings.restore(context);
         }
         DozeUtils.checkDozeService(context);
         String prj = Utils.getFileValue("/proc/oplusVersion/prjName", "");
