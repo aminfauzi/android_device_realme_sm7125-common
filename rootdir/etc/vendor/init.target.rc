@@ -629,3 +629,7 @@ on property:vendor.dcvs.prop=1
 chown system system /sys/bus/platform/devices/soc:fpc1020/irq
 chown system system /sys/bus/platform/devices/soc:fpc1020/irq_enable
 chown system system /sys/bus/platform/devices/soc:fpc1020/wakelock_enable
+
+# Restore low power modes after boot-time initialization
+on property:sys.boot_completed=1 && property:vendor.post_boot.parsed=1
+    write /sys/module/lpm_levels/parameters/sleep_disabled 0
