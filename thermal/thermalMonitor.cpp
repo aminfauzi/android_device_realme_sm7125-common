@@ -36,6 +36,7 @@ SPDX-License-Identifier: BSD-3-Clause-Clear */
 #include <unistd.h>
 #include <fcntl.h>
 #include <cerrno>
+#include <chrono>
 #include <cstring>
 #include <poll.h>
 #include <sys/socket.h>
@@ -56,7 +57,8 @@ namespace hardware {
 namespace thermal {
 
 using parseCB = std::function<void(char *inp_buf, ssize_t len)>;
-void thermal_monitor_uevent(const parseCB &parse_cb, int stopFd)
+void thermal_monitor_uevent(const parseCB &parse_cb, int stopFd,
+        const pollMonitorCB &poll_cb)
 {
     struct pollfd pfd;
     char buf[UEVENT_BUF] = {0};
@@ -73,24 +75,37 @@ void thermal_monitor_uevent(const parseCB &parse_cb, int stopFd)
             NETLINK_KOBJECT_UEVENT);
     if (pfd.fd < 0) {
         LOG(ERROR) << "socket creation error:" << errno << std::endl;
-        return;
+    } else {
+        setsockopt(pfd.fd, SOL_SOCKET, SO_RCVBUF, &sz, sizeof(sz));
+        if (bind(pfd.fd, (struct sockaddr *)&nls, sizeof(nls)) < 0) {
+            LOG(ERROR) << "socket bind failed:" << errno << std::endl;
+            close(pfd.fd);
+            pfd.fd = -1;
+        } else {
+            LOG(DEBUG) << "Listening for uevent" << std::endl;
+        }
     }
-    LOG(DEBUG) << "socket creation success" << std::endl;
 
-    setsockopt(pfd.fd, SOL_SOCKET, SO_RCVBUF, &sz, sizeof(sz));
-    if (bind(pfd.fd, (struct sockaddr *)&nls, sizeof(nls)) < 0) {
-        close(pfd.fd);
-        LOG(ERROR) << "socket bind failed:" << errno << std::endl;
-        return;
-    }
-    LOG(DEBUG) << "Listening for uevent" << std::endl;
+    if (pfd.fd < 0 && !poll_cb) return;
 
+    // Use the existing stop pipe and a monotonic deadline. Continuous
+    // uevents must not postpone the fallback sample indefinitely.
+    using Clock = std::chrono::steady_clock;
+    constexpr auto interval = std::chrono::seconds(5);
+    auto next_sample = Clock::now() + interval;
     struct pollfd fds[2] = {{pfd.fd, POLLIN, 0}, {stopFd, POLLIN, 0}};
     while (true) {
         ssize_t len;
         int err;
+        int timeout = -1;
+        if (poll_cb) {
+            const auto now = Clock::now();
+            timeout = now >= next_sample ? 0 :
+                static_cast<int>(std::chrono::ceil<std::chrono::milliseconds>(
+                        next_sample - now).count());
+        }
 
-        err = poll(fds, 2, -1);
+        err = poll(fds, 2, timeout);
         if (err == -1) {
             if (errno == EINTR) continue;
             LOG(ERROR) << "Error in uevent poll.";
@@ -100,7 +115,16 @@ void thermal_monitor_uevent(const parseCB &parse_cb, int stopFd)
             LOG(INFO) << "Exiting uevent monitor" << std::endl;
             break;
         }
-        if (fds[0].revents & (POLLHUP | POLLNVAL)) break;
+        if (poll_cb && Clock::now() >= next_sample) {
+            poll_cb();
+            next_sample = Clock::now() + interval;
+        }
+        if (fds[0].revents & (POLLHUP | POLLNVAL)) {
+            if (!poll_cb) break;
+            close(pfd.fd);
+            pfd.fd = fds[0].fd = -1;
+            continue;
+        }
         // recv reports recoverable netlink errors such as ENOBUFS.
         if (!(fds[0].revents & (POLLIN | POLLERR))) continue;
         len = recv(pfd.fd, buf, sizeof(buf) - 1, MSG_DONTWAIT);
@@ -113,7 +137,7 @@ void thermal_monitor_uevent(const parseCB &parse_cb, int stopFd)
         parse_cb(buf, len);
     }
 
-    close(pfd.fd);
+    if (pfd.fd >= 0) close(pfd.fd);
 }
 
 ThermalMonitor::ThermalMonitor(const ueventMonitorCB &inp_cb):
@@ -137,7 +161,7 @@ void ThermalMonitor::stop()
     stop_fds[0] = stop_fds[1] = -1;
 }
 
-void ThermalMonitor::start()
+void ThermalMonitor::start(const pollMonitorCB &poll_cb)
 {
     if (th.joinable()) return;
     if (pipe(stop_fds) < 0) {
@@ -155,7 +179,7 @@ void ThermalMonitor::start()
         th = std::thread(thermal_monitor_uevent,
             std::bind(&ThermalMonitor::parse_and_notify, this,
                 std::placeholders::_1, std::placeholders::_2),
-            stop_fds[0]);
+            stop_fds[0], poll_cb);
     } catch (...) {
         close(stop_fds[0]);
         close(stop_fds[1]);

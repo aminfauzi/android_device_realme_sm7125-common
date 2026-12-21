@@ -34,6 +34,7 @@ Copyright (c) 2022-2023 Qualcomm Innovation Center, Inc. All rights reserved.
 SPDX-License-Identifier: BSD-3-Clause-Clear */
 
 #include <cstdio>
+#include <unistd.h>
 #include <cerrno>
 #include <stdexcept>
 #include <cinttypes>
@@ -558,6 +559,18 @@ int ThermalCommon::read_temperature(struct therm_sensor& sensor)
     return ret;
 }
 
+bool ThermalCommon::hasPassiveNotificationTrip(const therm_sensor& sensor)
+{
+    char path[MAX_PATH];
+    std::string type;
+
+    snprintf(path, sizeof(path), TRIP_TYPE_FILE_FORMAT, sensor.tzn, 1);
+    if (access(path, F_OK) != 0)
+        return false;
+
+    return readLineFromFile(path, type) > 0 && type == "passive";
+}
+
 void ThermalCommon::initThreshold(struct therm_sensor& sensor)
 {
     char file_name[MAX_PATH] = "";
@@ -588,6 +601,11 @@ void ThermalCommon::initThreshold(struct therm_sensor& sensor)
         return;
     }
 #endif
+    // The legacy notification slot is optional. Never repurpose trip 0
+    // or a non-passive trip to install a framework reporting threshold.
+    if (!hasPassiveNotificationTrip(sensor))
+        return;
+
     next_trip = UNKNOWN_TEMPERATURE;
     for (idx = 0;idx <= (int)ThrottlingSeverity::SHUTDOWN; idx++) {
         if (isnan(sensor.thresh.hotThrottlingThresholds[idx])

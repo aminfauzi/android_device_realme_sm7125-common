@@ -47,6 +47,7 @@ namespace hardware {
 namespace thermal {
 
 using ueventMonitorCB = std::function<void(std::string sensor_name, int temp)>;
+using pollMonitorCB = std::function<void()>;
 
 class ThermalMonitor {
     public:
@@ -54,7 +55,7 @@ class ThermalMonitor {
         ~ThermalMonitor();
 
         void parse_and_notify(char *inp_buf, ssize_t len);
-        void start();
+        void start(const pollMonitorCB &poll_cb = {});
         void stop();
     private:
         std::thread th;

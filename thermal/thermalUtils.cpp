@@ -64,7 +64,14 @@ ThermalUtils::ThermalUtils(const ueventCB &inp_cb):
     if (ret > 0) {
         sensorList = cmnInst.fetch_sensor_list();
         std::lock_guard<std::mutex> _lock(sens_cb_mutex);
+        pollMonitorCB fallback;
         for (struct therm_sensor sens: sensorList) {
+            if (sens.t.type == TemperatureType::SKIN &&
+                sens.sensor_name == "xo-therm-usr" &&
+                !cmnInst.hasPassiveNotificationTrip(sens)) {
+                LOG(INFO) << "Using polling fallback for XO skin sensor";
+                fallback = std::bind(&ThermalUtils::pollXoSkin, this);
+            }
             if (cmnInst.read_temperature(sens) > 0) {
                 cmnInst.estimateSeverity(sens);
                 cmnInst.initThreshold(sens);
@@ -73,7 +80,7 @@ ThermalUtils::ThermalUtils(const ueventCB &inp_cb):
             }
             thermalConfig[sens.sensor_name] = sens;
         }
-        monitor.start();
+        monitor.start(fallback);
     }
     ret = cmnInst.initCdev();
     if (ret > 0) {
@@ -136,6 +143,18 @@ void ThermalUtils::ueventParse(std::string sensor_name, int temp)
     struct therm_sensor& sens = thermalConfig[sensor_name];
     sens.t.value = (float)temp / (float)sens.mulFactor;
     return Notify(sens);
+}
+
+void ThermalUtils::pollXoSkin()
+{
+    std::lock_guard<std::mutex> _lock(sens_cb_mutex);
+    const auto it = thermalConfig.find("xo-therm-usr");
+    if (it == thermalConfig.end())
+        return;
+
+    auto& sens = it->second;
+    if (cmnInst.read_temperature(sens) > 0)
+        Notify(sens);
 }
 
 int ThermalUtils::readTemperatures(std::vector<Temperature>& temp)

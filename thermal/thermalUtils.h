@@ -84,6 +84,7 @@ class ThermalUtils {
         ueventCB cb;
 
         void ueventParse(std::string sensor_name, int temp);
+        void pollXoSkin();
         void Notify(struct therm_sensor& sens);
 };
 

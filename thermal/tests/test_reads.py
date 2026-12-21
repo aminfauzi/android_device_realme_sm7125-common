@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Run production file/temperature reads and SoC retry loop without Android IPC."""
+import os
 import pathlib
 import subprocess
 import tempfile
@@ -9,8 +10,13 @@ common = (root/'thermalCommon.cpp').read_text()
 reader = common[common.index('static int readLineFromFile('):
                 common.index('\nint ThermalCommon::readFromFile(')]
 temperature = common[common.index('int ThermalCommon::read_temperature('):
-                     common.index('\nvoid ThermalCommon::initThreshold(')]
+                     common.index('\nbool ThermalCommon::hasPassiveNotificationTrip(')]
+trip = common[common.index('bool ThermalCommon::hasPassiveNotificationTrip('):
+              common.index('\nvoid ThermalCommon::initThreshold(')]
 cooling = common[common.index('int ThermalCommon::read_cdev_state('):common.index('\nint ThermalCommon::estimateSeverity(')]
+utils = (root/'thermalUtils.cpp').read_text()
+poll_skin = utils[utils.index('void ThermalUtils::pollXoSkin('):
+                  utils.index('\nint ThermalUtils::readTemperatures(')]
 config = (root/'thermalConfig.cpp').read_text()
 start = config.index('        soc_id = 0;', config.index('ThermalConfig::ThermalConfig()'))
 retry = config[start:config.index('\n        auto range =', start)]
@@ -25,16 +31,28 @@ prelude = r'''
 #include <iostream>
 #include <string>
 #include <string_view>
+#include <unistd.h>
+#include <mutex>
+#include <unordered_map>
 #define LOG(level) std::cerr
 #define MAX_LENGTH 256
 #define MAX_PATH 1024
 #define RETRY_CT 3
-static std::string temperatureFormat;
+static std::string temperatureFormat, tripTypeFormat;
+#define TRIP_TYPE_FILE_FORMAT tripTypeFormat.c_str()
 #define TEMPERATURE_FILE_FORMAT temperatureFormat.c_str()
 #define CDEV_CUR_STATE_PATH temperatureFormat.c_str()
 struct therm_sensor { int tzn=0; int mulFactor=1000; struct {float value=42; std::string name="test";} t; };
 struct therm_cdev {int cdevn=0; struct {int value=7; std::string name="cooling";} c;};
-struct ThermalCommon { int read_temperature(therm_sensor&); int read_cdev_state(therm_cdev&); };
+struct ThermalCommon { int read_temperature(therm_sensor&); int read_cdev_state(therm_cdev&); bool hasPassiveNotificationTrip(const therm_sensor&); };
+struct ThermalUtils {
+ std::mutex sens_cb_mutex;
+ std::unordered_map<std::string, therm_sensor> thermalConfig;
+ ThermalCommon cmnInst;
+ int notifications=0;
+ void Notify(therm_sensor&) { ++notifications; }
+ void pollXoSkin();
+};
 struct FakeReader {
  int calls=0, failures=0; bool fail_platform=false, bad_soc=false;
  int readFromFile(const char* path,std::string& out) {
@@ -56,12 +74,27 @@ int main(int argc,char** argv) {
  assert(readLineFromFile(base,out)<0 && out.empty());
  { std::ofstream file(base+"/0"); file<<"invalid\n"; }
  therm_sensor sensor; ThermalCommon common; therm_cdev cooling;
+ tripTypeFormat=base+"/trip%d_%d";
+ assert(!common.hasPassiveNotificationTrip(sensor));
+ { std::ofstream f(base+"/trip0_1"); f<<"critical\n"; }
+ assert(!common.hasPassiveNotificationTrip(sensor));
+ { std::ofstream f(base+"/trip0_1"); f<<"passive\n"; }
+ assert(common.hasPassiveNotificationTrip(sensor));
  assert(common.read_cdev_state(cooling)<0 && cooling.c.value==7);
  assert(common.read_temperature(sensor)<0 && sensor.t.value==42);
  { std::ofstream file(base+"/0"); file<<"123bad\n"; }
  assert(common.read_temperature(sensor)<0 && sensor.t.value==42);
  { std::ofstream file(base+"/0"); file<<"45000\n"; }
  assert(common.read_temperature(sensor)>0 && sensor.t.value==45);
+ ThermalUtils utils;
+ utils.pollXoSkin();
+ assert(utils.notifications==0);
+ utils.thermalConfig.emplace("xo-therm-usr", therm_sensor{});
+ utils.pollXoSkin();
+ assert(utils.notifications==1 && utils.thermalConfig.at("xo-therm-usr").t.value==45);
+ { std::ofstream file(base+"/0"); file<<"invalid\n"; }
+ utils.pollXoSkin();
+ assert(utils.notifications==1 && utils.thermalConfig.at("xo-therm-usr").t.value==45);
  { std::ofstream file(base+"/0"); file<<"0\n"; }
  assert(common.read_cdev_state(cooling)==0 && cooling.c.value==0);
  { std::ofstream file(base+"/0"); }
@@ -80,7 +113,7 @@ int main(int argc,char** argv) {
 '''
 with tempfile.TemporaryDirectory() as tmp:
     path = pathlib.Path(tmp)
-    (path/'test.cpp').write_text(prelude+retry+'\n}\n'+reader+temperature+cooling+main)
-    subprocess.run(['clang++','-std=c++17','-fsanitize=address,undefined',
+    (path/'test.cpp').write_text(prelude+retry+'\n}\n'+reader+temperature+trip+cooling+poll_skin+main)
+    subprocess.run([os.environ.get('CXX', 'clang++'),'-std=c++17','-fsanitize=address,undefined',
                     str(path/'test.cpp'),'-o',str(path/'test')],check=True)
     subprocess.run([str(path/'test'),tmp],check=True)
