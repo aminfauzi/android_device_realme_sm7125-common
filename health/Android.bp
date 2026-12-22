@@ -26,7 +26,10 @@ cc_binary {
 
     static_libs: ["libhealth_aidl_impl"],
 
-    srcs: ["main.cpp"],
+    srcs: [
+        "main.cpp",
+        "HealthRealme.cpp",
+    ],
 
     init_rc: ["android.hardware.health-service.realme_sm7125.rc"],
     vintf_fragments: ["android.hardware.health-service.realme_sm7125.xml"],

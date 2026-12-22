@@ -13,6 +13,8 @@
 #include <health-impl/ChargerUtils.h>
 #include <health-impl/Health.h>
 
+#include "HealthRealme.h"
+
 #define ARRAY_SIZE(x)     (sizeof(x) / sizeof((x)[0]))
 
 typedef enum soc_id {
@@ -143,7 +145,8 @@ int main(int argc, char** argv) {
     auto config = std::make_unique<healthd_config>();
     ::android::hardware::health::InitHealthdConfig(config.get());
     qti_healthd_board_init(config.get());
-    auto binder = ndk::SharedRefBase::make<Health>(gInstanceName, std::move(config));
+    auto binder = ndk::SharedRefBase::make<aidl::android::hardware::health::HealthRealme>(
+        gInstanceName, std::move(config));
 
     if (argc >= 2 && argv[1] == gChargerArg) {
 #if !CHARGER_FORCE_NO_UI
