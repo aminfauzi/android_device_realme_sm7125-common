@@ -9,6 +9,8 @@ class HealthRealme final : public Health {
   public:
     using Health::Health;
 
+    ndk::ScopedAStatus getCurrentNowMicroamps(int32_t* out) override;
+
   protected:
     void UpdateHealthInfo(HealthInfo* info) override;
 };

@@ -6,6 +6,7 @@
 #include <android-base/strings.h>
 
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <string>
 
@@ -24,10 +25,38 @@ std::optional<int32_t> ReadInt(const std::string& path) {
     return value;
 }
 
+// Oplus exposes signed mA with negative current indicating net charging.
+std::optional<int32_t> NormalizeBatteryCurrent(int32_t currentMa) {
+    const int64_t currentUa = -1000LL * currentMa;
+    if (currentUa < std::numeric_limits<int32_t>::min() ||
+        currentUa > std::numeric_limits<int32_t>::max()) {
+        return std::nullopt;
+    }
+    return static_cast<int32_t>(currentUa);
+}
+
 }  // namespace
+
+ndk::ScopedAStatus HealthRealme::getCurrentNowMicroamps(int32_t* out) {
+    auto status = Health::getCurrentNowMicroamps(out);
+    if (!status.isOk()) {
+        return status;
+    }
+
+    const auto current = NormalizeBatteryCurrent(*out);
+    if (!current.has_value()) {
+        *out = 0;
+        return ndk::ScopedAStatus::fromServiceSpecificError(IHealth::STATUS_UNKNOWN);
+    }
+    *out = *current;
+    return status;
+}
 
 void HealthRealme::UpdateHealthInfo(HealthInfo* info) {
     Health::UpdateHealthInfo(info);
+
+    info->batteryCurrentMicroamps =
+            NormalizeBatteryCurrent(info->batteryCurrentMicroamps).value_or(0);
 
     // The shared framework may substitute instantaneous battery measurements
     // for charger limits. Explicitly restore the AIDL capability semantics.
