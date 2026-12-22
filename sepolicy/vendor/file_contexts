@@ -73,3 +73,6 @@
 
 # Device-owned legacy KGSL memtrack backend.
 /vendor/bin/hw/android\.hardware\.memtrack-service\.realme_sm7125 u:object_r:hal_memtrack_default_exec:s0
+
+# Device-owned AIDL health HAL
+/vendor/bin/hw/android\.hardware\.health-service\.realme_sm7125 u:object_r:hal_health_default_exec:s0
