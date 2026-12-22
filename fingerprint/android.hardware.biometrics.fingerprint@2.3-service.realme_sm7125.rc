@@ -7,7 +7,6 @@ service vendor.fps_hal.realme_sm7125 /vendor/bin/hw/android.hardware.biometrics.
     priority -20
     writepid /dev/cpuset/system-background/tasks
     disabled
-    restart on-failure
 
 # Start as soon as the keymaster HAL is running (common name used by QTI trees).
 on property:init.svc.vendor.keymaster_hal_4_1=running
