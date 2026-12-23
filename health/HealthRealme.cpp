@@ -71,6 +71,24 @@ void HealthRealme::UpdateHealthInfo(HealthInfo* info) {
     const auto capabilities = realme::ReadChargerCapabilities(ReadInt);
     info->maxChargingCurrentMicroamps = capabilities.currentUa;
     info->maxChargingVoltageMicrovolts = capabilities.voltageUv;
+
+    // Compatibility workaround for ROMs displaying charger capability
+    // as live lockscreen charging power during Oplus VOOC sessions.
+    // Does not modify hardware charging limits.
+    if ((info->chargerAcOnline || info->chargerUsbOnline) &&
+        info->batteryStatus == BatteryStatus::CHARGING &&
+        capabilities.currentUa == 50000 &&
+        ReadInt("/sys/class/power_supply/battery/voocchg_ing")
+                .value_or(0) == 1 &&
+        info->batteryCurrentMicroamps > capabilities.currentUa &&
+        info->batteryVoltageMillivolts > 0 &&
+        info->batteryVoltageMillivolts <=
+                std::numeric_limits<int32_t>::max() / 1000) {
+        info->maxChargingCurrentMicroamps =
+                info->batteryCurrentMicroamps;
+        info->maxChargingVoltageMicrovolts =
+                info->batteryVoltageMillivolts * 1000;
+    }
 }
 
 }  // namespace aidl::android::hardware::health
