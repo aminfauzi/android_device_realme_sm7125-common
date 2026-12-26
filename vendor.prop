@@ -262,3 +262,7 @@ debug.sf.frame_rate_multiple_threshold=0
 # Adaptive Performance Framework (requires the paired uclamp kernel)
 debug.hwui.use_hint_manager=true
 debug.sf.enable_adpf_cpu_hint=true
+
+# Camera privileged clients and auxiliary camera access
+persist.vendor.camera.privapp.list=org.lineageos.aperture,org.codeaurora.snapcam,com.android.camera,com.google.camera,com.oppo.camera
+vendor.camera.aux.packagelist=org.lineageos.aperture,org.codeaurora.snapcam,com.android.camera,com.google.camera,com.oppo.camera
