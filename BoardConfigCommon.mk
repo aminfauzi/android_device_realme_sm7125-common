@@ -75,7 +75,7 @@ BOARD_ODMIMAGE_FILE_SYSTEM_TYPE := ext4
 SSI_PARTITIONS := system system_ext product
 TREBLE_PARTITIONS := vendor odm
 
-ifneq ($(filter true,$(WITH_GMS) $(WITH_GAPPS)),true)
+ifeq ($(filter true,$(WITH_GMS) $(WITH_GAPPS)),)
 $(foreach p,$(call to-upper,$(SSI_PARTITIONS)), \
     $(eval BOARD_$(p)IMAGE_EXTFS_INODE_COUNT := -1))
 
