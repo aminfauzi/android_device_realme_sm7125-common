@@ -113,7 +113,6 @@ configure_cpu_governor() {
 configure_gpu() {
     g=/sys/class/kgsl/kgsl-3d0
     w msm-adreno-tz "$g/devfreq/governor"
-    w 1 "$g/adrenoboost"
 }
 
 # --------------------------------------------
