@@ -15,9 +15,8 @@ This compensates for the proprietary polling-mode firmware's FIFO delivery
 behavior; it does not change interrupt routing or repair that firmware.
 The added batching latency is intentional and must be measured on-device.
 
-`common.mk` places the device hals.conf before the inherited vendor copy.
-Android's PRODUCT_COPY_FILES processing keeps the first source for a given
-destination. Verify the final image contains only `sensors.realme_sm7125.so`
+`common.mk` is the sole source of the installed sensor HAL configuration.
+Competing stock configurations are excluded from vendor installation. Verify the final image contains only `sensors.realme_sm7125.so`
 in `/vendor/etc/sensors/hals.conf`, and retains the original SSC library.
 
 Host regression check:
