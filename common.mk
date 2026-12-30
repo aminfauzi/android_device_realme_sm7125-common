@@ -22,13 +22,6 @@ PRODUCT_USE_DYNAMIC_PARTITIONS := true
 PRODUCT_SHIPPING_API_LEVEL := 29
 
 # ==========================================
-# System Properties
-# ==========================================
-PRODUCT_PROPERTY_OVERRIDES += \
-    ro.soc.manufacturer=QTI \
-    ro.soc.model=SM7125
-
-# ==========================================
 # Components
 # ==========================================
 
@@ -241,7 +234,6 @@ PRODUCT_PACKAGES += \
     libstagefrighthw
 
 PRODUCT_PROPERTY_OVERRIDES += \
-    debug.stagefright.c2inputsurface=-1 \
     debug.stagefright.ccodec=4
 
 PRODUCT_COPY_FILES += \
