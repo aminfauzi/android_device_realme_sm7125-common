@@ -81,8 +81,7 @@ tune_cluster() {
     fi
 
     w schedutil "$tc_p/scaling_governor"
-    # Make sure nothing keeps a high frequency floor
-    w "$(cat $tc_p/cpuinfo_min_freq)" "$tc_p/scaling_min_freq"
+    # Runtime frequency limits are managed by Power HAL.
 
     w "$2" "$tc_p/schedutil/up_rate_limit_us"
     w "$3" "$tc_p/schedutil/down_rate_limit_us"
@@ -119,13 +118,6 @@ configure_gpu() {
 # Scheduler (WALT) & SchedTune
 # --------------------------------------------
 configure_scheduler() {
-    # SchedTune groups
-    w 10 /dev/stune/top-app/schedtune.boost
-    w 1  /dev/stune/top-app/schedtune.prefer_idle
-    w 0  /dev/stune/foreground/schedtune.boost
-    w 0  /dev/stune/background/schedtune.boost
-    w 0  /dev/stune/system-background/schedtune.boost
-
     # WALT migration thresholds (less eager to use the big cores)
     w 80 /proc/sys/kernel/sched_upmigrate
     w 60 /proc/sys/kernel/sched_downmigrate
