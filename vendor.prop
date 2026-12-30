@@ -62,13 +62,11 @@ vendor.audio.feature.hdmi_edid.enable=true
 vendor.audio.feature.hdmi_passthrough.enable=true
 vendor.audio.feature.hfp.enable=true
 vendor.audio.feature.hifi_audio.enable=false
-vendor.audio.feature.hifi_audio.enable=false
 vendor.audio.feature.hwdep_cal.enable=false
 vendor.audio.feature.incall_music.enable=true
 vendor.audio.feature.multi_voice_session.enable=true
 vendor.audio.feature.keep_alive.enable=true
 vendor.audio.feature.kpi_optimize.enable=true
-vendor.audio.feature.maxx_audio.enable=false
 vendor.audio.feature.maxx_audio.enable=false
 vendor.audio.feature.ras.enable=true
 vendor.audio.feature.record_play_concurency.enable=false
@@ -81,7 +79,6 @@ vendor.audio.feature.usb_offload_sidetone_volume.enable=false
 vendor.audio.feature.deepbuffer_as_primary.enable=false
 vendor.audio.feature.vbat.enable=true
 vendor.audio.feature.wsa.enable=false
-vendor.audio.feature.audiozoom.enable=false
 vendor.audio.feature.audiozoom.enable=false
 vendor.audio.feature.snd_mon.enable=true
 
@@ -147,8 +144,6 @@ ro.vendor.fingerprint.type=side
 ro.vendor.fingerprint.supports_gestures=true
 ro.vendor.fingerprint.sensor_location=1080|900|150|local:4630946885100320641
 
-debug.sf.predict_hwc_composition_strategy=0
-debug.sf.auto_latch_unsignaled=0
 ro.vendor.qti.cgroup_follow.enable=true 
 persist.vendor.qti.inputopts.enable=true 
 persist.vendor.qti.inputopts.movetouchslop=0.6 
@@ -216,12 +211,7 @@ persist.vendor.radio.ignore_dom_time=10
 persist.vendor.radio.oppo.signal.adapt=1
 ro.vendor.radio.oppo.signal.adapt=true
 persist.vendor.radio.enable_temp_dds=true
-persist.vendor.radio.custom_ecc=1
 persist.vendor.radio.data_ltd_sys_ind=1
-
-# ScrollOptimizer
-persist.sys.perf.scroll_opt=true
-persist.sys.perf.scroll_opt.heavy_app=1
 
 # ScrollOptimizer
 persist.sys.perf.scroll_opt=true
@@ -257,10 +247,6 @@ sys.fflag.override.settings_seamless_transfer=true
 
 # default refresh rate threshold
 debug.sf.frame_rate_multiple_threshold=0
-
-# Adaptive Performance Framework (requires the paired uclamp kernel)
-debug.hwui.use_hint_manager=true
-debug.sf.enable_adpf_cpu_hint=true
 
 # Camera privileged clients and auxiliary camera access
 persist.vendor.camera.privapp.list=org.lineageos.aperture,org.codeaurora.snapcam,com.android.camera,com.google.camera,com.oppo.camera
