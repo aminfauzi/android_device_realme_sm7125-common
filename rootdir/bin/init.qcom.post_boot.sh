@@ -180,7 +180,7 @@ configure_zram() {
 # --------------------------------------------
 configure_memory() {
     w 32768 /proc/sys/vm/min_free_kbytes
-    w 16384 /proc/sys/vm/extra_free_kbytes
+    # extra_free_kbytes is managed by Android framework.
     w 60    /proc/sys/vm/vfs_cache_pressure
     w 100   /proc/sys/vm/swappiness
     w 0     /proc/sys/vm/page-cluster
