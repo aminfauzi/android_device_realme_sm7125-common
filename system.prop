@@ -90,9 +90,6 @@ ro.nfc.port=I2C
 # Perf
 ro.vendor.qti.sys.fw.bservice_enable=true
 
-# Pre-Rendering
-ro.vendor.perf.scroll_opt=true
-
 # ProjectInfinityX
 ro.product.marketname=Realme 6 Pro
 ro.infinity.soc=Qualcomm® Snapdragon™ 720G
@@ -114,10 +111,7 @@ persist.data.df.mux_count=8
 persist.data.df.ul_mode=5
 persist.data.wda.enable=true
 persist.sys.radio.force_lte_ca=true
-persist.vendor.data.iwlan.enable=true
-persist.vendor.data.mode=concurrent
 ril.subscription.types=NV,RUIM
-ro.vendor.use_data_netmgrd=true
 telephony.lteOnCdmaDevice=1
 persist.sys.fflag.override.settings_network_and_internet_v2=true
 persist.sys.fflag.override.settings_provider_model=false
