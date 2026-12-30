@@ -24,7 +24,7 @@ import org.aospextended.device.util.Utils;
  * GPU Boost control, backed by the ShadowBladeX kernel's downstream KGSL
  * "adrenoboost" tunable for the msm-adreno-tz governor on the Adreno 618.
  *
- * Range 0..3: 0 = off (stock ramp), 1 = light, 2 = aggressive (kernel default),
+ * Range 0..3: 0 = off (stock ramp), 1 = light (kernel default), 2 = aggressive,
  * 3 = maximum. Higher values bias the governor toward higher clocks under load
  * for smoother 90Hz UI / steadier game fps, at a small power cost.
  */
@@ -32,7 +32,7 @@ public class GpuBoostSettings {
 
     public static final String NODE = "/sys/class/kgsl/kgsl-3d0/devfreq/adrenoboost";
     public static final String KEY = "gpu_boost_level";
-    public static final String DEFAULT = "2";
+    public static final String DEFAULT = "1";
 
     public static boolean isSupported() {
         return Utils.fileWritable(NODE);

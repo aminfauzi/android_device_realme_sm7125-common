@@ -192,8 +192,8 @@
     <string name="gpu_boost_title">GPU boost</string>
     <string name="gpu_boost_summary">Bias the Adreno GPU governor toward higher clocks for smoother UI and games (small battery cost)</string>
     <string name="gpu_boost_off">Off</string>
-    <string name="gpu_boost_light">Light</string>
-    <string name="gpu_boost_aggressive">Aggressive (default)</string>
+    <string name="gpu_boost_light">Light (default)</string>
+    <string name="gpu_boost_aggressive">Aggressive</string>
     <string name="gpu_boost_max">Maximum</string>
 
     <!--Display settings fragment -->
