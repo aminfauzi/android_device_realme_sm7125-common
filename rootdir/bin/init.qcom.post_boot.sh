@@ -154,7 +154,6 @@ configure_io() {
             w none "$q/scheduler"
         fi
         w 128 "$q/read_ahead_kb"
-        w 0   "$q/iostats"
         w 0   "$q/add_random"
         w 2   "$q/rq_affinity"
     done
