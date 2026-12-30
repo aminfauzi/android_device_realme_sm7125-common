@@ -179,8 +179,6 @@ configure_zram() {
 # Memory & VM
 # --------------------------------------------
 configure_memory() {
-    w 300   /proc/sys/vm/dirty_writeback_centisecs
-    w 1500  /proc/sys/vm/dirty_expire_centisecs
     w 32768 /proc/sys/vm/min_free_kbytes
     w 16384 /proc/sys/vm/extra_free_kbytes
     w 60    /proc/sys/vm/vfs_cache_pressure
